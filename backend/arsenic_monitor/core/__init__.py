@@ -1,0 +1,1 @@
+default_app_config = 'arsenic_monitor.core.apps.CoreConfig'

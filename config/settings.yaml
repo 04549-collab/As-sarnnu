@@ -1,0 +1,105 @@
+# Arsenic Monitor Configuration
+
+project:
+  name: "arsenic-monitor-bangkok"
+  version: "0.1.0"
+  description: "Monitoring arsenic contamination in Bangkok rivers"
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  external_dir: "data/external"
+  
+  # Data source configurations
+  sources:
+    pcd:
+      name: "Pollution Control Department"
+      api_endpoint: "https://data.pcd.go.th/api"
+      update_frequency: "daily"
+    bma:
+      name: "Bangkok Metropolitan Administration"
+      api_endpoint: "https://data.bangkok.go.th/api"
+      update_frequency: "weekly"
+    manual_sampling:
+      name: "Manual Sampling Campaigns"
+      update_frequency: "monthly"
+
+  # Bangkok river monitoring stations
+  monitoring_stations:
+    - id: "CHA001"
+      name: "Chao Phraya - Bang Sai"
+      river: "Chao Phraya"
+      lat: 14.0333
+      lon: 100.4500
+    - id: "CHA002"
+      name: "Chao Phraya - Nonthaburi"
+      river: "Chao Phraya"
+      lat: 13.8667
+      lon: 100.5167
+    - id: "CHA003"
+      name: "Chao Phraya - Bangkok"
+      river: "Chao Phraya"
+      lat: 13.7563
+      lon: 100.5018
+    - id: "THA001"
+      name: "Tha Chin - Samut Sakhon"
+      river: "Tha Chin"
+      lat: 13.5475
+      lon: 100.2736
+    - id: "BAN001"
+      name: "Bang Pakong - Chachoengsao"
+      river: "Bang Pakong"
+      lat: 13.6904
+      lon: 101.0779
+
+# Arsenic thresholds (μg/L)
+thresholds:
+  who_guideline: 10.0          # WHO drinking water guideline
+  thai_standard: 50.0          # Thai drinking water standard
+  irrigation_limit: 100.0      # Irrigation water limit
+  aquatic_life: 150.0          # Aquatic life protection
+
+model:
+  random_state: 42
+  test_size: 0.2
+  cv_folds: 5
+  
+  # Features for prediction
+  features:
+    - "arsenic_previous"
+    - "ph"
+    - "dissolved_oxygen"
+    - "temperature"
+    - "conductivity"
+    - "turbidity"
+    - "rainfall_7d"
+    - "flow_rate"
+    - "season"
+    - "station_id"
+  
+  target: "arsenic_concentration"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: true
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+database:
+  type: "postgresql"
+  host: "localhost"
+  port: 5432
+  name: "arsenic_monitor"
+  # Credentials from environment variables
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/arsenic_monitor.log"
