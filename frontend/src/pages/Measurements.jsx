@@ -18,8 +18,6 @@ export default function Measurements() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 20;
 
-  if (loading) return <LoadingSpinner fullScreen />;
-
   const filteredData = useMemo(() => {
     let data = [...measurements];
 
@@ -53,6 +51,8 @@ export default function Measurements() {
 
     return data;
   }, [measurements, filters, sortConfig]);
+
+  if (loading) return <LoadingSpinner fullScreen />;
 
   const totalPages = Math.ceil(filteredData.length / pageSize);
   const paginatedData = filteredData.slice(
@@ -104,8 +104,8 @@ export default function Measurements() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">ข้อมูลการวัดอาร์เซนิก</h1>
-          <p className="text-gray-500 mt-1">ค้นหา กรอง และส่งออกข้อมูลการวัดคุณภาพน้ำ</p>
+          <h1 className="text-2xl font-bold text-gray-100">ข้อมูลการวัดอาร์เซนิก</h1>
+          <p className="text-gray-400 mt-1">ค้นหา กรอง และส่งออกข้อมูลการวัดคุณภาพน้ำ</p>
         </div>
         <button onClick={handleExport} className="btn-secondary">
           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,7 +118,7 @@ export default function Measurements() {
       {/* Filters */}
       <div className="card">
         <div className="card-header">
-          <h3 className="font-semibold text-gray-900">ตัวกรองข้อมูล</h3>
+          <h3 className="font-semibold text-gray-100">ตัวกรองข้อมูล</h3>
         </div>
         <div className="card-body">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
@@ -205,14 +205,14 @@ export default function Measurements() {
       <div className="card">
         <div className="card-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-gray-900">ผลการค้นหา</h3>
-            <p className="text-sm text-gray-500">พบ {filteredData.length} รายการ</p>
+            <h3 className="font-semibold text-gray-100">ผลการค้นหา</h3>
+            <p className="text-sm text-gray-400">พบ {filteredData.length} รายการ</p>
           </div>
         </div>
         <div className="card-body p-0">
           {filteredData.length === 0 ? (
-            <div className="p-12 text-center text-gray-500">
-              <svg className="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-12 text-center text-gray-400">
+              <svg className="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <p>ไม่พบข้อมูลที่ตรงกับเงื่อนไข</p>
@@ -220,7 +220,7 @@ export default function Measurements() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50">
+                <thead className="bg-gray-800/60">
                   <tr>
                     {[
                       { key: 'measured_at', label: 'วันเวลา' },
@@ -235,7 +235,7 @@ export default function Measurements() {
                     ].map(col => (
                       <th
                         key={col.key}
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-800"
                         onClick={() => handleSort(col.key)}
                       >
                         <div className="flex items-center gap-1">
@@ -250,22 +250,22 @@ export default function Measurements() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-800">
                   {paginatedData.map((m, i) => {
                     const station = stations.find(s => s.id === m.station_id);
                     return (
-                      <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'} onClick={() => window.location.href = `/stations/${m.station_id}`} style={{cursor: 'pointer'}}>
-                        <td className="px-6 py-4 text-sm text-gray-900">{format(new Date(m.measured_at), 'dd MMM yyyy HH:mm', { locale: th })}</td>
+                      <tr key={i} className={i % 2 === 0 ? 'bg-gray-900' : 'bg-gray-800/30'} onClick={() => window.location.href = `/stations/${m.station_id}`} style={{cursor: 'pointer'}}>
+                        <td className="px-6 py-4 text-sm text-gray-100">{format(new Date(m.measured_at), 'dd MMM yyyy HH:mm', { locale: th })}</td>
                         <td className="px-6 py-4 text-sm">
-                          <span className="font-medium text-gray-900">{station?.name || m.station_id}</span>
-                          <span className="text-gray-500 ml-1">({m.station_id})</span>
+                          <span className="font-medium text-gray-100">{station?.name || m.station_id}</span>
+                          <span className="text-gray-400 ml-1">({m.station_id})</span>
                         </td>
                         <td className="px-6 py-4">{getStatusBadge(m.arsenic_concentration)}</td>
-                        <td className="px-6 py-4 text-sm text-gray-900">{m.ph.toFixed(1)}</td>
-                        <td className="px-6 py-4 text-sm text-gray-900">{m.dissolved_oxygen.toFixed(1)}</td>
-                        <td className="px-6 py-4 text-sm text-gray-900">{m.temperature.toFixed(1)}</td>
-                        <td className="px-6 py-4 text-sm text-gray-900">{m.conductivity.toFixed(0)}</td>
-                        <td className="px-6 py-4 text-sm text-gray-900">{m.turbidity.toFixed(1)}</td>
+                        <td className="px-6 py-4 text-sm text-gray-100">{m.ph.toFixed(1)}</td>
+                        <td className="px-6 py-4 text-sm text-gray-100">{m.dissolved_oxygen.toFixed(1)}</td>
+                        <td className="px-6 py-4 text-sm text-gray-100">{m.temperature.toFixed(1)}</td>
+                        <td className="px-6 py-4 text-sm text-gray-100">{m.conductivity.toFixed(0)}</td>
+                        <td className="px-6 py-4 text-sm text-gray-100">{m.turbidity.toFixed(1)}</td>
                         <td className="px-6 py-4">
                           <span className={`badge ${m.season === 'dry' ? 'badge-warning' : 'badge-info'}`}>
                             {m.season === 'dry' ? 'ฤดูแล้ง' : 'ฤดูฝน'}
@@ -282,8 +282,8 @@ export default function Measurements() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-            <p className="text-sm text-gray-500">
+          <div className="px-6 py-4 border-t border-gray-800 flex items-center justify-between">
+            <p className="text-sm text-gray-400">
               หน้า {currentPage} จาก {totalPages} ({filteredData.length} รายการ)
             </p>
             <div className="flex gap-2">

@@ -5,52 +5,53 @@
 @layer base {
   html {
     @apply antialiased;
+    color-scheme: dark;
   }
   
   body {
-    @apply bg-gray-50 text-gray-900;
+    @apply bg-gray-950 text-gray-100;
   }
   
   * {
-    @apply border-gray-200;
+    @apply border-gray-800;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-950 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+    @apply btn bg-primary-600 text-white hover:bg-primary-500 focus:ring-primary-500;
   }
   
   .btn-secondary {
-    @apply btn bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-500;
+    @apply btn bg-gray-800 text-gray-200 border border-gray-700 hover:bg-gray-700 focus:ring-gray-500;
   }
   
   .btn-danger {
-    @apply btn bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500;
+    @apply btn bg-danger-600 text-white hover:bg-danger-500 focus:ring-danger-500;
   }
   
   .btn-outline {
-    @apply btn border-2 border-primary-600 text-primary-600 hover:bg-primary-50 focus:ring-primary-500;
+    @apply btn border-2 border-primary-500 text-primary-400 hover:bg-primary-500/10 focus:ring-primary-500;
   }
   
   .input {
-    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow;
+    @apply w-full px-4 py-2 bg-gray-800/60 border border-gray-700 text-gray-100 placeholder-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow;
   }
   
   .label {
-    @apply block text-sm font-medium text-gray-700 mb-1;
+    @apply block text-sm font-medium text-gray-300 mb-1;
   }
   
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden;
+    @apply bg-gray-900 rounded-xl shadow-lg shadow-black/20 border border-gray-800 overflow-hidden;
   }
   
   .card-header {
-    @apply px-6 py-4 border-b border-gray-100;
+    @apply px-6 py-4 border-b border-gray-800;
   }
   
   .card-body {
@@ -62,19 +63,19 @@
   }
   
   .badge-success {
-    @apply badge bg-green-100 text-green-800;
+    @apply badge bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30;
   }
   
   .badge-warning {
-    @apply badge bg-yellow-100 text-yellow-800;
+    @apply badge bg-amber-500/15 text-amber-400 ring-1 ring-inset ring-amber-500/30;
   }
   
   .badge-danger {
-    @apply badge bg-red-100 text-red-800;
+    @apply badge bg-red-500/15 text-red-400 ring-1 ring-inset ring-red-500/30;
   }
   
   .badge-info {
-    @apply badge bg-blue-100 text-blue-800;
+    @apply badge bg-blue-500/15 text-blue-400 ring-1 ring-inset ring-blue-500/30;
   }
 }
 
@@ -110,18 +111,45 @@
 
 /* Leaflet map fixes */
 .leaflet-container {
-  @apply rounded-lg;
+  @apply rounded-lg bg-gray-900;
   height: 100%;
   width: 100%;
   z-index: 0;
 }
 
 .leaflet-popup-content-wrapper {
-  @apply rounded-lg shadow-lg;
+  @apply rounded-lg shadow-lg bg-gray-900 text-gray-100;
+}
+
+.leaflet-popup-content {
+  color: #f3f4f6;
 }
 
 .leaflet-popup-tip {
-  @apply bg-white;
+  @apply bg-gray-900;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: #9ca3af;
+}
+
+.leaflet-control-zoom a {
+  background-color: #111827 !important;
+  color: #e5e7eb !important;
+  border-color: #1f2937 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #1f2937 !important;
+}
+
+.leaflet-control-attribution {
+  background-color: rgba(17, 24, 39, 0.8) !important;
+  color: #9ca3af !important;
+}
+
+.leaflet-control-attribution a {
+  color: #60a5fa !important;
 }
 
 /* Chart.js fixes */
@@ -137,9 +165,9 @@
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100;
+  @apply bg-gray-950;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 rounded-full hover:bg-gray-400;
+  @apply bg-gray-700 rounded-full hover:bg-gray-600;
 }

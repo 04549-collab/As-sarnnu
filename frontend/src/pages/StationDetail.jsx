@@ -1,9 +1,18 @@
 import { useParams, Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, isValidElement, cloneElement } from 'react';
 import { useArsenicData } from '../hooks/useArsenicData';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { format } from 'date-fns';
 import { th } from 'date-fns/locale';
+
+const METRIC_COLORS = {
+  red: { bg: 'bg-red-500/15', text: 'text-red-400' },
+  orange: { bg: 'bg-orange-500/15', text: 'text-orange-400' },
+  blue: { bg: 'bg-blue-500/15', text: 'text-blue-400' },
+  green: { bg: 'bg-emerald-500/15', text: 'text-emerald-400' },
+  purple: { bg: 'bg-purple-500/15', text: 'text-purple-400' },
+  gray: { bg: 'bg-gray-500/15', text: 'text-gray-400' },
+};
 
 export default function StationDetail() {
   const { id } = useParams();
@@ -16,7 +25,7 @@ export default function StationDetail() {
     .sort((a, b) => new Date(b.measured_at) - new Date(a.measured_at));
 
   if (loading) return <LoadingSpinner fullScreen />;
-  if (!station) return <div className="text-center text-red-600 p-8">ไม่พบสถานี</div>;
+  if (!station) return <div className="text-center text-red-400 p-8">ไม่พบสถานี</div>;
 
   const filteredMeasurements = stationMeasurements.filter(m => {
     const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : 365;
@@ -34,9 +43,9 @@ export default function StationDetail() {
   const thaiLimit = 50;
 
   const getStatusColor = (value) => {
-    if (value > thaiLimit) return 'text-red-600 bg-red-100';
-    if (value > whoLimit) return 'text-orange-600 bg-orange-100';
-    return 'text-green-600 bg-green-100';
+    if (value > thaiLimit) return 'text-red-400 bg-red-500/15';
+    if (value > whoLimit) return 'text-orange-400 bg-orange-500/15';
+    return 'text-emerald-400 bg-emerald-500/15';
   };
 
   return (
@@ -51,8 +60,8 @@ export default function StationDetail() {
             กลับ
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">{station.name}</h1>
-            <p className="text-gray-500">{station.river} River • Station ID: {station.id}</p>
+            <h1 className="text-2xl font-bold text-gray-100">{station.name}</h1>
+            <p className="text-gray-400">{station.river} River • Station ID: {station.id}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -80,7 +89,7 @@ export default function StationDetail() {
           color="red"
         />
         <MetricCard
-          title="ค่าเฉลี่ย ({timeRange === '7d' ? '7 วัน' : timeRange === '30d' ? '30 วัน' : timeRange === '90d' ? '90 วัน' : '1 ปี'})"
+          title={`ค่าเฉลี่ย (${timeRange === '7d' ? '7 วัน' : timeRange === '30d' ? '30 วัน' : timeRange === '90d' ? '90 วัน' : '1 ปี'})`}
           value={`${avgArsenic.toFixed(1)} μg/L`}
           subtitle={`จาก ${filteredMeasurements.length} รายการ`}
           statusClass={getStatusColor(avgArsenic)}
@@ -91,7 +100,7 @@ export default function StationDetail() {
           title="pH ล่าสุด"
           value={latest ? latest.ph.toFixed(1) : 'N/A'}
           subtitle="ปกติ: 6.5 - 8.5"
-          statusClass={latest && (latest.ph < 6.5 || latest.ph > 8.5) ? 'text-orange-600 bg-orange-100' : 'text-green-600 bg-green-100'}
+          statusClass={latest && (latest.ph < 6.5 || latest.ph > 8.5) ? 'text-orange-400 bg-orange-500/15' : 'text-emerald-400 bg-emerald-500/15'}
           icon={<PhIcon />}
           color="blue"
         />
@@ -99,7 +108,7 @@ export default function StationDetail() {
           title="DO ล่าสุด"
           value={latest ? `${latest.dissolved_oxygen.toFixed(1)} mg/L` : 'N/A'}
           subtitle="ปกติ: > 4 mg/L"
-          statusClass={latest && latest.dissolved_oxygen < 4 ? 'text-red-600 bg-red-100' : 'text-green-600 bg-green-100'}
+          statusClass={latest && latest.dissolved_oxygen < 4 ? 'text-red-400 bg-red-500/15' : 'text-emerald-400 bg-emerald-500/15'}
           icon={<DoIcon />}
           color="green"
         />
@@ -110,7 +119,7 @@ export default function StationDetail() {
         {/* Arsenic Trend Chart */}
         <div className="card">
           <div className="card-header">
-            <h3 className="font-semibold text-gray-900">แนวโน้มอาร์เซนิก</h3>
+            <h3 className="font-semibold text-gray-100">แนวโน้มอาร์เซนิก</h3>
           </div>
           <div className="card-body">
             <ArsenicTrendChart data={filteredMeasurements.reverse()} />
@@ -120,7 +129,7 @@ export default function StationDetail() {
         {/* Parameter Trends */}
         <div className="card">
           <div className="card-header">
-            <h3 className="font-semibold text-gray-900">พารามิเตอร์คุณภาพน้ำ</h3>
+            <h3 className="font-semibold text-gray-100">พารามิเตอร์คุณภาพน้ำ</h3>
           </div>
           <div className="card-body">
             <ParameterCharts data={filteredMeasurements.reverse()} />
@@ -131,7 +140,7 @@ export default function StationDetail() {
       {/* Latest Measurements Table */}
       <div className="card">
         <div className="card-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h3 className="font-semibold text-gray-900">ข้อมูลวัดล่าสุด</h3>
+          <h3 className="font-semibold text-gray-100">ข้อมูลวัดล่าสุด</h3>
           <Link to="/measurements" className="btn-secondary text-sm">
             ดูทั้งหมด
           </Link>
@@ -139,21 +148,21 @@ export default function StationDetail() {
         <div className="card-body p-0">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-gray-800/60">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">วันเวลา</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">As (μg/L)</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">pH</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">DO (mg/L)</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temp (°C)</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Conductivity</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Turbidity</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">วันเวลา</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">As (μg/L)</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">pH</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">DO (mg/L)</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Temp (°C)</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Conductivity</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Turbidity</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-800">
                 {stationMeasurements.slice(0, 20).map((m, i) => (
-                  <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="px-6 py-4 text-sm text-gray-900">
+                  <tr key={i} className={i % 2 === 0 ? 'bg-gray-900/40' : 'bg-gray-800/30'}>
+                    <td className="px-6 py-4 text-sm text-gray-100">
                       {format(new Date(m.measured_at), 'dd MMM yyyy HH:mm', { locale: th })}
                     </td>
                     <td className="px-6 py-4">
@@ -161,11 +170,11 @@ export default function StationDetail() {
                         {m.arsenic_concentration.toFixed(1)}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{m.ph.toFixed(1)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{m.dissolved_oxygen.toFixed(1)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{m.temperature.toFixed(1)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{m.conductivity.toFixed(0)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-900">{m.turbidity.toFixed(1)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-100">{m.ph.toFixed(1)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-100">{m.dissolved_oxygen.toFixed(1)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-100">{m.temperature.toFixed(1)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-100">{m.conductivity.toFixed(0)}</td>
+                    <td className="px-6 py-4 text-sm text-gray-100">{m.turbidity.toFixed(1)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,17 +187,18 @@ export default function StationDetail() {
 }
 
 function MetricCard({ title, value, subtitle, statusClass, icon, color }) {
+  const colors = METRIC_COLORS[color] || METRIC_COLORS.gray;
   return (
     <div className="card">
       <div className="card-body">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm text-gray-500">{title}</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-            <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
+            <p className="text-sm text-gray-400">{title}</p>
+            <p className="text-2xl font-bold text-gray-100 mt-1">{value}</p>
+            <p className="text-xs text-gray-400 mt-1">{subtitle}</p>
           </div>
-          <div className={`w-12 h-12 rounded-lg bg-${color}-100 flex items-center justify-center`}>
-            <icon className={`w-6 h-6 text-${color}-600`} />
+          <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colors.bg} ${colors.text}`}>
+            {isValidElement(icon) ? cloneElement(icon, { className: 'w-6 h-6' }) : icon}
           </div>
         </div>
         {statusClass && (
@@ -225,7 +235,7 @@ function ArsenicTrendChart({ data }) {
           }).join(' ')}
         />
       </svg>
-      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-gray-500 px-2">
+      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-gray-400 px-2">
         <span>{format(new Date(data[0]?.measured_at), 'dd/MM', { locale: th })}</span>
         <span>{format(new Date(data[data.length-1]?.measured_at), 'dd/MM', { locale: th })}</span>
       </div>
@@ -273,8 +283,8 @@ function MiniChart({ label, data, color, min, max }) {
   return (
     <div>
       <div className="flex justify-between text-xs mb-1">
-        <span className="text-gray-500">{label}</span>
-        <span className="font-medium text-gray-900">{data[data.length-1]?.toFixed(1) || 'N/A'}</span>
+        <span className="text-gray-400">{label}</span>
+        <span className="font-medium text-gray-100">{data[data.length-1]?.toFixed(1) || 'N/A'}</span>
       </div>
       <svg viewBox="0 0 100 40" className="w-full h-20" preserveAspectRatio="none">
         <polyline
