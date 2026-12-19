@@ -16,7 +16,7 @@ export default function Dashboard() {
   } = useArsenicData();
 
   if (loading) return <LoadingSpinner fullScreen />;
-  if (error) return <div className="text-center text-red-600 p-8">เกิดข้อผิดพลาด: {error}</div>;
+  if (error) return <div className="text-center text-red-400 p-8">เกิดข้อผิดพลาด: {error}</div>;
 
   const whoLimit = 10;
   const thaiLimit = 50;
@@ -29,8 +29,8 @@ export default function Dashboard() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">แดชบอร์ด</h1>
-          <p className="text-gray-500 mt-1">ภาพรวมสถานการณ์มลพิษอาร์เซนิกในแม่น้ำกรุงเทพมหานคร</p>
+          <h1 className="text-2xl font-bold text-gray-100">แดชบอร์ด</h1>
+          <p className="text-gray-400 mt-1">ภาพรวมสถานการณ์มลพิษอาร์เซนิกในแม่น้ำกรุงเทพมหานคร</p>
         </div>
         <Link to="/measurements" className="btn-primary">
           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,12 +96,12 @@ export default function Dashboard() {
         <Link to="/map" className="card hover:shadow-md transition-shadow group">
           <div className="card-body">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
-                <MapIcon className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-blue-500/15 rounded-lg flex items-center justify-center group-hover:bg-blue-500/25 transition-colors">
+                <MapIcon className="w-6 h-6 text-blue-400" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">แผนที่สถานี</h3>
-                <p className="text-sm text-gray-500 mt-1">ดูตำแหน่งและสถานะสถานีตรวจวัดทั้งหมด</p>
+                <h3 className="font-semibold text-gray-100">แผนที่สถานี</h3>
+                <p className="text-sm text-gray-400 mt-1">ดูตำแหน่งและสถานะสถานีตรวจวัดทั้งหมด</p>
               </div>
             </div>
           </div>
@@ -110,12 +110,12 @@ export default function Dashboard() {
         <Link to="/predictions" className="card hover:shadow-md transition-shadow group">
           <div className="card-body">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
-                <BrainIcon className="w-6 h-6 text-purple-600" />
+              <div className="w-12 h-12 bg-purple-500/15 rounded-lg flex items-center justify-center group-hover:bg-purple-500/25 transition-colors">
+                <BrainIcon className="w-6 h-6 text-purple-400" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">การทำนายระดับอาร์เซนิก</h3>
-                <p className="text-sm text-gray-500 mt-1">ดูการทำนายจากโมเดล Machine Learning</p>
+                <h3 className="font-semibold text-gray-100">การทำนายระดับอาร์เซนิก</h3>
+                <p className="text-sm text-gray-400 mt-1">ดูการทำนายจากโมเดล Machine Learning</p>
               </div>
             </div>
           </div>
@@ -124,12 +124,12 @@ export default function Dashboard() {
         <Link to="/measurements" className="card hover:shadow-md transition-shadow group">
           <div className="card-body">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
-                <DownloadIcon className="w-6 h-6 text-green-600" />
+              <div className="w-12 h-12 bg-emerald-500/15 rounded-lg flex items-center justify-center group-hover:bg-emerald-500/25 transition-colors">
+                <DownloadIcon className="w-6 h-6 text-emerald-400" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">ดาวน์โหลดข้อมูล</h3>
-                <p className="text-sm text-gray-500 mt-1">ส่งออกข้อมูลวัดเป็น CSV หรือ Excel</p>
+                <h3 className="font-semibold text-gray-100">ดาวน์โหลดข้อมูล</h3>
+                <p className="text-sm text-gray-400 mt-1">ส่งออกข้อมูลวัดเป็น CSV หรือ Excel</p>
               </div>
             </div>
           </div>

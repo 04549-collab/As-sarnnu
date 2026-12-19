@@ -6,7 +6,7 @@ export default function LoadingSpinner({ fullScreen = false, size = 'md', classN
   };
 
   const containerClasses = fullScreen
-    ? 'fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm'
+    ? 'fixed inset-0 z-50 flex items-center justify-center bg-gray-950/80 backdrop-blur-sm'
     : 'flex items-center justify-center';
 
   return (
