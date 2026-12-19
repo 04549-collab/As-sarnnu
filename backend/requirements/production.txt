@@ -1,0 +1,19 @@
+# Production requirements
+-r base.txt
+
+# Security
+django-axes>=5.3
+django-csp>=3.8
+
+# Monitoring
+sentry-sdk>=1.30
+
+# Caching
+django-redis>=5.4
+redis>=4.5
+
+# Compression
+django-compressor>=4.2
+
+# Static files
+whitenoise>=6.5

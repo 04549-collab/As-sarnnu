@@ -1,0 +1,22 @@
+# Development requirements
+-r base.txt
+
+# Debug & Testing
+django-debug-toolbar>=4.0
+pytest>=7.4
+pytest-django>=4.5
+pytest-cov>=4.1
+factory-boy>=3.3
+faker>=20.0
+
+# Code Quality
+black>=23.0
+isort>=5.12
+flake8>=6.0
+flake8-django>=1.1
+
+# Documentation
+drf-spectacular>=0.26
+
+# Development Server
+django-extensions>=3.2
