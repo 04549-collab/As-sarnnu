@@ -1,6 +1,64 @@
 import { useState, useEffect, useCallback } from 'react';
 import { arsenicApi } from '../services/api';
 
+// Normalize DRF list responses ({ count, results }) or plain arrays into an array.
+const extractList = (data) => {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.results)) return data.results;
+  return [];
+};
+
+// Measurements from DRF have a nested `station` object; expose `station_id` too.
+const normalizeMeasurement = (m) => ({
+  ...m,
+  station_id: m.station_id || m.station?.id || m.station,
+});
+
+// Enrich a prediction with the fields the UI expects.
+const normalizePrediction = (p, measurements) => {
+  const stationId = p.station_id || p.station?.id || p.station;
+  const stationMeasurements = (measurements || [])
+    .filter((m) => m.station_id === stationId)
+    .sort((a, b) => new Date(a.measured_at) - new Date(b.measured_at));
+
+  const historical = stationMeasurements.slice(-14).map((m) => ({
+    date: new Date(m.measured_at).toISOString().split('T')[0],
+    value: m.arsenic_concentration,
+  }));
+
+  const currentValue =
+    p.current_value ??
+    stationMeasurements[stationMeasurements.length - 1]?.arsenic_concentration ??
+    0;
+
+  const forecast = [
+    { date: '24h', value: p.predicted_24h ?? currentValue },
+    { date: '7d', value: p.predicted_7d ?? currentValue },
+    { date: '30d', value: p.predicted_30d ?? currentValue },
+  ];
+
+  return {
+    ...p,
+    station_id: stationId,
+    historical,
+    forecast,
+    confidence_interval: p.confidence_interval || [],
+  };
+};
+
+// Map the nested summary response onto the flat fields the dashboard uses.
+const normalizeSummary = (data) => {
+  if (!data) return {};
+  if (data.avgArsenic !== undefined) return data;
+  const stats = data.measurements?.arsenic_stats || {};
+  return {
+    ...data,
+    avgArsenic: stats.avg,
+    minArsenic: stats.min,
+    maxArsenic: stats.max,
+  };
+};
+
 export function useArsenicData() {
   const [stations, setStations] = useState([]);
   const [measurements, setMeasurements] = useState([]);
@@ -23,19 +81,25 @@ export function useArsenicData() {
         arsenicApi.getSummaryStats(),
       ]);
 
-      setStations(stationsRes.data || []);
-      setMeasurements(measurementsRes.data || []);
-      setPredictions(predictionsRes.data || []);
-      setSummaryStats(statsRes.data || {});
+      const stationList = extractList(stationsRes.data);
+      const measurementList = extractList(measurementsRes.data).map(normalizeMeasurement);
+      const predictionList = extractList(predictionsRes.data).map((p) =>
+        normalizePrediction(p, measurementList)
+      );
+
+      setStations(stationList);
+      setMeasurements(measurementList);
+      setPredictions(predictionList);
+      setSummaryStats(normalizeSummary(statsRes.data));
 
       // Get latest measurement per station
-      const latest = measurementsRes.data?.reduce((acc, m) => {
+      const latest = measurementList.reduce((acc, m) => {
         const existing = acc[m.station_id];
         if (!existing || new Date(m.measured_at) > new Date(existing.measured_at)) {
           acc[m.station_id] = m;
         }
         return acc;
-      }, {}) || {};
+      }, {});
 
       setLatestMeasurements(Object.values(latest));
     } catch (err) {
@@ -176,7 +240,7 @@ export function useStation(stationId) {
           arsenicApi.getMeasurements({ station_id: stationId, limit: 200 }),
         ]);
         setStation(stationRes.data);
-        setMeasurements(measurementsRes.data || []);
+        setMeasurements(extractList(measurementsRes.data).map(normalizeMeasurement));
       } catch (err) {
         setError(err.message);
       } finally {
@@ -201,8 +265,10 @@ export function usePredictions(stationId) {
     const fetchPredictions = async () => {
       try {
         setLoading(true);
-        const res = await arsenicApi.getPrediction(stationId);
-        setPredictions(res.data);
+        const res = await arsenicApi.getPredictions();
+        const list = extractList(res.data).map((p) => normalizePrediction(p, []));
+        const found = list.find((p) => p.station_id === stationId) || null;
+        setPredictions(found);
       } catch (err) {
         setError(err.message);
       } finally {
